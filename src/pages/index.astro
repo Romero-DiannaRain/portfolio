@@ -205,7 +205,6 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
     <section id="contact" class="shell section-space contact" aria-labelledby="contact-title">
       <h2 id="contact-title" class="section-title">Let’s build something together</h2>
       <p>Always curious. Always creating. Open to what's next.</p>
-      <p class="contact-status" data-contact-status role="status" hidden></p>
       <button type="button" class="mail-panel" data-open-compose aria-haspopup="dialog" aria-controls="contact-compose">
         <span class="mail-address"><span aria-hidden="true">&gt;</span> {email}</span>
         <span class="compose-label" aria-hidden="true">Compose</span>
@@ -217,7 +216,6 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
             <button type="button" class="compose-close" data-close-compose aria-label="Close message composer">&times;</button>
           </div>
           <p class="compose-hint">To {email}</p>
-          <p class="form-error" data-contact-error role="alert" hidden></p>
           <div class="compose-senders">
             <label for="contact-name">Your name
               <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required autofocus>
@@ -236,6 +234,7 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
             <button class="button button-gradient" type="submit">Send message</button>
             <button type="button" data-copy-email={email} hidden>Copy address</button>
           </div>
+          <p class="compose-feedback" data-contact-feedback role="status" hidden></p>
           <p class="copy-feedback" data-copy-feedback role="status"></p>
         </form>
       </dialog>

@@ -440,8 +440,9 @@
     .compose-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; }
     .compose-actions button { cursor: pointer; }
     .compose-actions > button:not(.button) { color: #e8c8e4; font: 0.73rem var(--font-mono); text-decoration: underline; text-underline-offset: 0.16em; }
-    .form-error { color: #ffd1d9; font-size: 0.8rem; }
-    .contact-status { margin-top: 0.7rem; color: var(--color-signal); }
+    .compose-feedback { color: #e8c8e4; font: 0.78rem/1.55 var(--font-mono); }
+    .compose-feedback[data-state="error"] { color: #ffd1d9; }
+    .compose-feedback[data-state="success"] { color: var(--color-signal); }
     .copy-feedback { color: #e8c8e4; font: 0.78rem var(--font-mono); }
     .copy-feedback:empty { display: none; }
     .site-footer { padding-block: 1.8rem 2.25rem; border-top: 1px solid var(--line); text-align: center; color: var(--soft-iris); font: 0.75rem/1.6 var(--font-mono); }

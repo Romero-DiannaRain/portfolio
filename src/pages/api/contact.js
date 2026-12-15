@@ -100,7 +100,7 @@ export async function POST({ request, clientAddress }) {
             return reply('Your message could not be sent. Please try again later.', 502);
         }
 
-        return reply('Your message was sent.', 200);
+        return reply('Your message has been sent.', 200);
     } catch (error) {
         console.error('Portfolio SMTP delivery failed.', { code: error.code, responseCode: error.responseCode });
         return reply('Your message could not be sent. Please try again later.', 502);

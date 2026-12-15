@@ -103,41 +103,54 @@ if (composeDialog && openCompose) {
 }
 
 const contactForm = composeDialog?.querySelector('form');
-const contactError = document.querySelector('[data-contact-error]');
-const contactStatus = document.querySelector('[data-contact-status]');
+const contactFeedback = composeDialog?.querySelector('[data-contact-feedback]');
 
-if (contactForm && contactError && contactStatus) {
+if (contactForm && contactFeedback) {
     const submitButton = contactForm.querySelector('button[type="submit"]');
+
+    function showFeedback(state, message) {
+        contactFeedback.dataset.state = state;
+        contactFeedback.textContent = message;
+        contactFeedback.hidden = false;
+    }
+
+    contactForm.addEventListener('invalid', (event) => {
+        const firstInvalid = contactForm.querySelector(':invalid');
+        if (event.target === firstInvalid) {
+            const label = firstInvalid.labels?.[0]?.textContent.trim();
+            showFeedback('error', `${label ? `${label}: ` : ''}${firstInvalid.validationMessage}`);
+        }
+    }, true);
 
     contactForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        contactError.hidden = true;
-        contactStatus.hidden = true;
         submitButton.disabled = true;
         submitButton.textContent = 'Sending…';
+        showFeedback('pending', 'Sending your message…');
+
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 35_000);
 
         try {
             const response = await fetch(contactForm.action, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(Object.fromEntries(new FormData(contactForm))),
+                signal: controller.signal,
             });
             const data = await response.json();
 
             if (!response.ok) {
-                contactError.textContent = data.message;
-                contactError.hidden = false;
+                showFeedback('error', data.message || 'Your message could not be sent. Please try again later.');
                 return;
             }
 
             contactForm.reset();
-            composeDialog.close();
-            contactStatus.textContent = data.message;
-            contactStatus.hidden = false;
+            showFeedback('success', data.message);
         } catch {
-            contactError.textContent = 'Could not confirm delivery. Please try again later.';
-            contactError.hidden = false;
+            showFeedback('error', 'Could not confirm delivery. Please try again later.');
         } finally {
+            window.clearTimeout(timeout);
             submitButton.disabled = false;
             submitButton.textContent = 'Send message';
         }
