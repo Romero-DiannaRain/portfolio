@@ -88,7 +88,7 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
         <ul class="hero-tools tag-list hero-enter" style="--step: 6" role="list" aria-label="Featured technologies">
           {featuredTools.map((tool) => (
             <li>{tool}</li>
-          ))}each
+          ))}
         </ul>
       </div>
 
@@ -110,7 +110,7 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
             <div class="technology-group">
               {tickerTools.map((tool) => (
                 <span>{tool}</span>
-              ))}each
+              ))}
             </div>
           ))}
         </div>
@@ -133,7 +133,7 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
               <ul class="tag-list" role="list" aria-label={project.roles ? 'My roles' : 'Technologies'}>
                 {(project.roles ?? project.stack).map((tag) => (
                   <li>{tag}</li>
-                ))}each
+                ))}
               </ul>
               {project.url ? (
                 <a href={project.url} class="project-link" aria-label={'View ' + project.name + ' live'}>View live project <span aria-hidden="true">&#8599;</span></a>
@@ -142,7 +142,7 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
               )}
             </div>
           </article>
-        ))}each
+        ))}
       </div>
     </section>
 
@@ -155,7 +155,7 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
             <p class="terminal-command" aria-hidden="true">$ skills --list</p>
             {skillGroups.map(([category, technologies]) => (
               <p data-terminal-line><span class="terminal-key">{category.toLowerCase()}</span> <span>{technologies.join(' · ')}</span></p>
-            ))}each
+            ))}
             <p class="terminal-command mt-4" aria-hidden="true">$ status --now</p>
             <p class="text-signal" data-terminal-line>Available for work · Manila, PH</p>
           </div>
@@ -167,11 +167,11 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ma
               <div class="skill-rail" aria-hidden="true">
                 {technologies.map(() => (
                   <span></span>
-                ))}each
+                ))}
               </div>
               <p>{technologies.join(' · ')}</p>
             </div>
-          ))}each
+          ))}
         </div>
       </div>
     </section>
