@@ -1,12 +1,4 @@
-import {
-    MAIL_FROM_ADDRESS,
-    MAIL_FROM_NAME,
-    MAIL_HOST,
-    MAIL_PASSWORD,
-    MAIL_PORT,
-    MAIL_USERNAME,
-    PORTFOLIO_CONTACT_EMAIL,
-} from 'astro:env/server';
+import { getSecret, PORTFOLIO_CONTACT_EMAIL } from 'astro:env/server';
 import nodemailer from 'nodemailer';
 
 export const prerender = false;
@@ -19,7 +11,39 @@ function reply(message, status, headers = {}) {
     return Response.json({ message }, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
 
-export async function POST({ request, clientAddress }) {
+function readMailSettings() {
+    const read = (key) => (process.env[key] ?? getSecret(key))?.trim() || '';
+    const host = read('MAIL_HOST') || 'smtp.gmail.com';
+    const port = Number(read('MAIL_PORT') || 465);
+    const user = read('MAIL_USERNAME');
+    const from = read('MAIL_FROM_ADDRESS') || user;
+    const fromName = read('MAIL_FROM_NAME') || 'Dianna Rain Romero';
+    const recipient = read('PORTFOLIO_CONTACT_EMAIL') || PORTFOLIO_CONTACT_EMAIL;
+    const rawPassword = read('MAIL_PASSWORD');
+    const password = host.toLowerCase() === 'smtp.gmail.com' ? rawPassword.replace(/\s+/gu, '') : rawPassword;
+
+    const invalid = [];
+    if (!emailPattern.test(user)) invalid.push('MAIL_USERNAME');
+    if (!password) invalid.push('MAIL_PASSWORD');
+    if (!emailPattern.test(from)) invalid.push('MAIL_FROM_ADDRESS');
+    if (!emailPattern.test(recipient)) invalid.push('PORTFOLIO_CONTACT_EMAIL');
+    if (!Number.isInteger(port) || port < 1 || port > 65_535) invalid.push('MAIL_PORT');
+
+    return { host, port, user, password, from, fromName, recipient, invalid };
+}
+
+export function GET() {
+    const { invalid } = readMailSettings();
+    const available = invalid.length === 0;
+
+    return Response.json({ available }, {
+        status: available ? 200 : 503,
+        headers: { 'Cache-Control': 'no-store' },
+    });
+}
+
+export async function POST(context) {
+    const { request } = context;
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin) {
         return reply('Please open the contact form on the portfolio.', 403);
@@ -60,8 +84,9 @@ export async function POST({ request, clientAddress }) {
         return reply('Enter a message of up to 5,000 characters.', 422);
     }
 
-    const from = MAIL_FROM_ADDRESS || MAIL_USERNAME;
-    if (!MAIL_USERNAME || !MAIL_PASSWORD?.trim() || !emailPattern.test(from) || !emailPattern.test(PORTFOLIO_CONTACT_EMAIL)) {
+    const settings = readMailSettings();
+    if (settings.invalid.length) {
+        console.warn('Portfolio SMTP configuration unavailable.', { variables: settings.invalid });
         return reply('Email delivery is not available right now.', 503);
     }
 
@@ -71,26 +96,33 @@ export async function POST({ request, clientAddress }) {
         currentMinute = minute;
     }
 
-    const count = attempts.get(clientAddress) ?? 0;
+    let network = 'unknown';
+    try {
+        network = context.clientAddress;
+    } catch {
+        // Requests without a client address share a rate limit.
+    }
+
+    const count = attempts.get(network) ?? 0;
     if (count >= 5) {
         return reply('Too many messages. Please wait a minute and try again.', 429, { 'Retry-After': '60' });
     }
-    attempts.set(clientAddress, count + 1);
+    attempts.set(network, count + 1);
 
     try {
         const transport = nodemailer.createTransport({
-            host: MAIL_HOST,
-            port: MAIL_PORT,
-            secure: MAIL_PORT === 465,
+            host: settings.host,
+            port: settings.port,
+            secure: settings.port === 465,
             requireTLS: true,
-            auth: { user: MAIL_USERNAME, pass: MAIL_PASSWORD },
+            auth: { user: settings.user, pass: settings.password },
             connectionTimeout: 8_000,
             greetingTimeout: 8_000,
             socketTimeout: 12_000,
         });
         const sent = await transport.sendMail({
-            from: { name: MAIL_FROM_NAME, address: from },
-            to: PORTFOLIO_CONTACT_EMAIL,
+            from: { name: settings.fromName, address: settings.from },
+            to: settings.recipient,
             replyTo: { name: name.trim(), address: email.trim() },
             subject: subject.trim(),
             text: `From: ${name.trim()} <${email.trim()}>\n\n${message.trim()}`,
