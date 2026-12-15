@@ -16,6 +16,8 @@ return [
 
     'default' => env('MAIL_MAILER', 'log'),
 
+    'portfolio_recipient' => env('PORTFOLIO_CONTACT_EMAIL'),
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations
